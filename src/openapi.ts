@@ -211,7 +211,11 @@ export class OpenApi<T> {
           });
         } catch (error) {
           authorized = false;
-          errors.push(error);
+          if (error instanceof Error) {
+              errors.push(error);
+          } else {
+              throw error;
+          }
         }
       }
 
@@ -411,9 +415,13 @@ export class OpenApi<T> {
     try {
       await this.routeRequest(req, res, params);
     } catch (err) {
-      this.logger.warn(`Error: ${id}: "${err.name}: ${err.message}"`);
+        if (err instanceof Error) {
+            this.logger.warn(`Error: ${id}: "${err.name}: ${err.message}"`);
 
-      await this.errorHandler(req, res, params, err);
+            await this.errorHandler(req, res, params, err);
+        } else {
+            throw err;
+        }
     }
 
     res.statusCode = res.statusCode ?? 500;

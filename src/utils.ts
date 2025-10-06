@@ -3,14 +3,6 @@ import addFormats from 'ajv-formats'
 import {OpenAPIV3} from 'openapi-types';
 import {OneOrMany} from '@openapi-ts/request-types';
 
-// The "not a function restriction" solves TS2349 and enables using typeof === 'function' to determine if T is callable.
-// eslint-disable-next-line @typescript-eslint/ban-types
-export type Resolvable<T> = T extends Function ? never : T | (() => T);
-
-export function resolve<T>(resolvable: Resolvable<T>): T {
-  return typeof resolvable === 'function' ? resolvable() : resolvable;
-}
-
 export function formatValidationError(error: ErrorObject): string {
   return `At '${error.dataPath}': ${Object.entries(error.params)
       .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
